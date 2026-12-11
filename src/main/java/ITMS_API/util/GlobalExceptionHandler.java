@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 
 import ITMS_API.dto.ApiResponse;
 
@@ -24,6 +25,7 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex) {
 
         Map<String, String> errors = new HashMap<>();
+
         ex.getBindingResult().getFieldErrors().forEach(error ->
                 errors.put(error.getField(), error.getDefaultMessage())
         );
@@ -32,36 +34,80 @@ public class GlobalExceptionHandler {
                 .body(new ApiResponse<>(false, "Validation failed", errors));
     }
 
-    // ---------- Malformed JSON / wrong types ----------
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiResponse<Object>> handleResponseStatus(
+            ResponseStatusException ex) {
+
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(new ApiResponse<>(
+                        false,
+                        ex.getReason(),
+                        null
+                ));
+    }
+
+    // ---------- Malformed JSON / Wrong Types ----------
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiResponse<Object>> handleUnreadable(HttpMessageNotReadableException ex) {
+    public ResponseEntity<ApiResponse<Object>> handleUnreadable(
+            HttpMessageNotReadableException ex) {
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ApiResponse<>(false, "Malformed JSON request body", null));
+                .body(new ApiResponse<>(
+                        false,
+                        "Malformed JSON request body",
+                        null
+                ));
     }
 
+    // ---------- Parameter Type Mismatch ----------
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+    public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ApiResponse<>(false, "Invalid parameter: " + ex.getName(), null));
+                .body(new ApiResponse<>(
+                        false,
+                        "Invalid parameter: " + ex.getName(),
+                        null
+                ));
     }
 
-    // ---------- Auth-specific exceptions ----------
+    // ---------- Authentication Errors ----------
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ApiResponse<Object>> handleBadCredentials(BadCredentialsException ex) {
+    public ResponseEntity<ApiResponse<Object>> handleBadCredentials(
+            BadCredentialsException ex) {
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ApiResponse<>(false, "Invalid email or password", null));
+                .body(new ApiResponse<>(
+                        false,
+                        "Invalid email or password",
+                        null
+                ));
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<ApiResponse<Object>> handleUserNotFound(UsernameNotFoundException ex) {
+    public ResponseEntity<ApiResponse<Object>> handleUserNotFound(
+            UsernameNotFoundException ex) {
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ApiResponse<>(false, "Invalid email or password", null));
+                .body(new ApiResponse<>(
+                        false,
+                        "Invalid email or password",
+                        null
+                ));
     }
 
-    // ---------- Catch-all fallback ----------
+    // ---------- Catch-All Internal Server Error (500) ----------
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleGeneric(Exception ex) {
+
+        ex.printStackTrace();
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ApiResponse<>(false, "An unexpected error occurred: " + ex.getMessage(), null));
+                .body(new ApiResponse<>(
+                        false,
+                        "An unexpected error occurred",
+                        null
+                ));
     }
 }

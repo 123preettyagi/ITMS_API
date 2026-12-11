@@ -38,10 +38,28 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+            		/*
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated()
+                .anyRequest().authenticated() */
+            		
+            		// Allow all Dashboard APIs
+                    .requestMatchers("/api/dashboard/**").permitAll()
+
+                    // Allow all Master APIs (districts, taluks,
+                    // temples and transactions)
+                    .requestMatchers("/api/districts/**",
+                                     "/api/taluks/**",
+                                     "/api/temples/**",
+                                     "/api/transactions/**").permitAll()
+            		
+            		// Public endpoints
+                    .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                    // Admin-only endpoints
+                    .requestMatchers("/api/auth/admin/**").hasRole("ADMIN")
+                    // Everything else requires a valid token
+                    .anyRequest().authenticated()
             )
 
             .sessionManagement(session -> session
