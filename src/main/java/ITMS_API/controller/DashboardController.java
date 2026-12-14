@@ -2,6 +2,7 @@ package ITMS_API.controller;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,11 +14,13 @@ import ITMS_API.dto.DashboardDtos.HeaderStatsResponse;
 import ITMS_API.dto.DashboardDtos.HighlightsResponse;
 import ITMS_API.dto.DashboardDtos.SummaryResponse;
 import ITMS_API.dto.DashboardDtos.TalukChartResponse;
+import ITMS_API.dto.DashboardDtos.TalukCount;
 import ITMS_API.service.DashboardService;
 
 /** GET APIs: read data from the database and show it on the dashboard. */
 @RestController
 @RequestMapping("/api/dashboard")
+@PreAuthorize("hasRole('ADMIN')")
 public class DashboardController {
 
     private final DashboardService service;
@@ -55,4 +58,12 @@ public class DashboardController {
     public TalukChartResponse chennaiTaluks() {
         return service.chennaiTaluks();
     }
+    
+ // NEW: all taluks, optional ?district=Chennai
+    @GetMapping("/taluks")
+    public List<TalukCount> taluks(@RequestParam(required = false) String district) 
+    {
+        return service.taluks(district);
+    }
+    
 }

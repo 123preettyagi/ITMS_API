@@ -127,4 +127,16 @@ public class DashboardService {
         if (total == 0) return 0.0;
         return BigDecimal.valueOf(part * 100.0 / total).setScale(1, RoundingMode.HALF_UP).doubleValue();
     }
+    
+    
+    @Transactional(readOnly = true)
+    public List<TalukCount> taluks(String district) {
+        String d = (district == null || district.isBlank()) ? null : district.trim();
+        return talukRepo.findTalukCounts(d).stream()
+                .map(r -> new TalukCount(
+                        r.getName(),
+                        r.getCnt() == null ? 0L : r.getCnt()))
+                .toList();
+    }
+    
 }
